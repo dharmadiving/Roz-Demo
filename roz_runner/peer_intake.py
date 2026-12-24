@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
+from .answer_sheet import PANEL, SCRIPT
 from .peer_profiles import PeerProfileError, PeerProfileStore
 
 
@@ -582,6 +583,7 @@ class PeerIntakeService:
                 </noscript>
                 <section class="step-card" id="step-identity" data-step="identity" aria-labelledby="identity-title">
                     <h2 id="identity-title">Demo identity</h2>
+                    {PANEL}
                     <p id="display-name">Sample Peer / peer@example.test</p>
                     <p>Use fictional answers only. Never enter personal details.</p>
                 </section>
@@ -639,7 +641,7 @@ class PeerIntakeService:
                 </section>
                 <section class="step-card" id="step-resume" data-step="resume" aria-labelledby="resume-title">
                     <h2 id="resume-title">Synthetic resume</h2>
-                    <p>Roz uses a built-in sample. File uploads are disabled.</p>
+                    <p>This step uses a built-in sample. Your draft stays in step 1. Copy it before review. File uploads are disabled.</p>
                 </section>
                 <section class="step-card" id="step-permissions" data-step="permissions" aria-labelledby="permissions-title">
                     <h2 id="permissions-title">Permissions</h2>
@@ -671,7 +673,7 @@ class PeerIntakeService:
             </form>
         </div>
     </main>
-    <script>{navigation}</script>
+    <script>{navigation}\n{SCRIPT}</script>
 </body>
 </html>""".encode("utf-8")
         return Response(400 if error else 200, {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store"}, body)

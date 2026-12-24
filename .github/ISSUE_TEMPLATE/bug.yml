@@ -1,0 +1,39 @@
+name: Bug report
+description: Describe a reproducible problem with fictional inputs only.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report is public.** Never share questionnaire answers, résumés, personal information, credentials, invite links, screenshots or raw logs. Use fictional examples only.
+        [Report security concerns privately](https://github.com/dharmadiving/Roz-Demo/security/advisories/new).
+  - type: textarea
+    id: environment
+    attributes:
+      label: "Operating system, browser and Python versions only"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to reproduce using the built-in sample"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "What did you expect?"
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: "What happened instead? Summarize without logs or screenshots."
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy_ack
+    attributes:
+      label: Public posting
+      options:
+        - label: I checked the title and report for private or sensitive information and removed it.
+          required: true

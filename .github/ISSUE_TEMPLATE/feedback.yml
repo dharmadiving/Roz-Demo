@@ -1,0 +1,66 @@
+name: Tester questionnaire
+description: Rate setup, usability and confidence with fictional data.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report is public.** Never share questionnaire answers, résumés, personal information, credentials, invite links, screenshots or raw logs. Use fictional examples only.
+        [Report security concerns privately](https://github.com/dharmadiving/Roz-Demo/security/advisories/new).
+  - type: dropdown
+    id: rating
+    attributes:
+      label: "Overall rating from 1 (poor) to 5 (excellent)"
+      options:
+        - "1"
+        - "2"
+        - "3"
+        - "4"
+        - "5"
+    validations:
+      required: true
+  - type: dropdown
+    id: setup
+    attributes:
+      label: "How easy was installation?"
+      options:
+        - "Easy"
+        - "Needed help"
+        - "Could not start"
+    validations:
+      required: true
+  - type: textarea
+    id: usability
+    attributes:
+      label: "Where did you get stuck or have to guess?"
+    validations:
+      required: false
+  - type: textarea
+    id: draft
+    attributes:
+      label: "How helpful were the search brief, résumé and keyword comparison?"
+    validations:
+      required: false
+  - type: dropdown
+    id: trust
+    attributes:
+      label: "How confident were you that your answers stayed local?"
+      options:
+        - "Very confident"
+        - "Somewhat confident"
+        - "Unsure"
+        - "Not confident"
+    validations:
+      required: false
+  - type: textarea
+    id: next
+    attributes:
+      label: "What is the single most useful feature or improvement we could add?"
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy_ack
+    attributes:
+      label: Public posting
+      options:
+        - label: I checked the title and report for private or sensitive information and removed it.
+          required: true
