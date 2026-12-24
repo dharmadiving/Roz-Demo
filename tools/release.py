@@ -18,6 +18,7 @@ run_roz.py roz_runner/__init__.py roz_runner/peer_cli.py roz_runner/peer_intake.
 roz_runner/peer_profiles.py roz_runner/peer_proposals.py roz_runner/peer_readiness.py
 roz_runner/peer_run_gate.py tests/test_demo.py tests/test_peer_proposals.py tests/test_peer_run_gate.py
 tools/release.py tests/test_release.py
+QUESTIONNAIRE.md RESUME-ATS.md roz_runner/answer_sheet.py tests/test_answers.py
 """.split()
 FORBIDDEN = re.compile(
     r"(?i)(?:[a-z]:[\\/]users[\\/]|/(?:home|users)/[a-z0-9_-]+/|"
@@ -118,7 +119,7 @@ def main():
     if args.build:
         folder = ROOT / "dist"
         folder.mkdir(exist_ok=True)
-        path = folder / "Roz-local-demo-rc1.zip"
+        path = folder / "Roz-local-demo-rc2.zip"
         sidecar = path.with_suffix(".sha256")
         for target in (folder, path, sidecar):
             if target.resolve() != target or target.is_symlink():

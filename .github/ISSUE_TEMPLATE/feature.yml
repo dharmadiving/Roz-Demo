@@ -1,0 +1,33 @@
+name: Feature request
+description: Suggest an improvement using a fictional example.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report is public.** Never share questionnaire answers, résumés, personal information, credentials, invite links, screenshots or raw logs. Use fictional examples only.
+        [Report security concerns privately](https://github.com/dharmadiving/Roz-Demo/security/advisories/new).
+  - type: textarea
+    id: problem
+    attributes:
+      label: "What task is difficult today?"
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: "How should it work?"
+    validations:
+      required: true
+  - type: textarea
+    id: privacy
+    attributes:
+      label: "What privacy or safety limits should it respect?"
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy_ack
+    attributes:
+      label: Public posting
+      options:
+        - label: I checked the title and report for private or sensitive information and removed it.
+          required: true
