@@ -1,0 +1,31 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const read = file => fs.readFileSync(path.resolve(__dirname, '..', file), 'utf8');
+for (const file of ['logic.js', 'open.js', 'panel.js']) new vm.Script(read('Companion/' + file));
+const script = file => read(file).split('<script>')[1].split('</script>')[0];
+new vm.Script(script('Roz-Local-Check.html'));
+const offline = script('Roz-Offline.html');
+new vm.Script(offline);
+const {match, readSheet, blank, rank} = vm.runInNewContext(
+  offline.split('function start()')[0] + '\n' + read('Companion/logic.js') +
+  '\n;({match, readSheet, blank, rank})', {}, {timeout: 1500});
+const lines = s => s.split('\n').map(x=>x.trim()).filter(x=>x && !x.startsWith('#'));
+assert.deepEqual(lines(read('QUESTIONNAIRE.txt')), lines(blank));
+assert.equal(readSheet(read('QUESTIONNAIRE.txt')).draft, '');
+assert.equal(readSheet(blank).draft, '');
+assert.throws(() => readSheet('Name: A\nName: B'));
+const sheet = readSheet(read('QUESTIONNAIRE.md').split('```text')[1].split('```')[0]);
+assert.ok(sheet.draft.includes('peer@example.test'));
+assert.ok(!sheet.draft.includes('Minimum'));
+assert.equal(match(sheet.draft, sheet.posting, sheet.terms).percent, 100);
+const score = match('SQL', 'SQL Excel', ['sql','SQL','Excel','Rust']);
+assert.equal(score.percent, 50);
+assert.equal(score.ignored.length, 1);
+assert.equal(match('SQL','SQL',[]).percent, null);
+const jobs = ['Analyst','Lead Analyst','Manager'].map(title => ({title,place:'Remote'}));
+jobs.push({title:'Analyst', place:'Onsite'});
+assert.equal(rank(jobs,'Analyst','remote','Lead').length, 1);
+console.log('Scripts, questionnaire, draft, scoring and job filters passed.');

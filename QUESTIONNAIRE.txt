@@ -1,0 +1,49 @@
+# Local copy only. Keep your completed sheet outside this project.
+# Use | between list items. Repeat Work for each role.
+# Work format - title | employer | dates | evidence | more evidence
+Name:
+Contact:
+Headline:
+Summary:
+Skills:
+Tools:
+Work:
+Leadership and team size:
+Projects:
+Education:
+Certifications:
+Portfolio highlights:
+Languages:
+Roles:
+Level:
+Industries:
+Employers:
+Locations:
+Arrangement:
+Minimum:
+Maximum:
+Remote minimum:
+Hybrid minimum:
+Onsite minimum:
+Commute and office days:
+Relocation:
+Travel:
+Shifts and exceptions:
+Employment types:
+Exclusions:
+Preferred duties:
+Limited duties:
+US work authorization:
+Sponsorship needed:
+Start date or notice:
+Clearance requirements accepted:
+Screening preferences:
+Job sources:
+Daily target and budget:
+Already applied or declined:
+Duplicate policy:
+Tailoring and cover letter:
+Follow up and reporting:
+Review boundaries:
+Job posting:
+ATS terms:

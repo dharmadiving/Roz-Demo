@@ -1,11 +1,18 @@
-# Security and privacy
+# Security and reporting
 
-This release is a single-user simulation. Only use fictional answers on a trusted, single-user computer. Never enter credentials, contact details, real resumes or sensitive data. Free text cannot reliably be classified. Use a private browser window without extensions or autofill.
+Use a clean, unsynced folder and a separate desktop browser profile. Keep completed questionnaires, downloads, résumés and notes outside the source folder. Never replace a tracked example with real details. Git ignore rules cannot protect edits to tracked files. Review the staged file list and diff before any commit.
 
-The local server accepts IPv4 loopback only. Do not expose it through a tunnel, proxy, container port mapping or shared host. Local HTTP has no TLS. Other local processes, extensions and services on the same host may see session information. Cookies are not isolated by port. Avoid running other local web services during the demo. The temporary folder contains plaintext synthetic data. An abrupt exit may leave it behind. Browser history and terminal scrollback may retain a link.
+## Trust boundaries
 
-The invitation is single-use and expires. The server checks the request host, form origin, session, anti-forgery token and confirmation version. There is no production mode, document storage, remote provider or live action. The demo does not defend against a compromised machine or resource exhaustion.
+- The two local HTML tools run from disk. Their page policies block network connections and form submission. Use trusted files only. Your OS, other extensions, clipboard, downloaded files and browser settings remain outside these controls.
+- Chrome runs the extension locally. The sidePanel permission displays the interface. activeTab and scripting let Roz inspect the tab you invoke it on and perform the operations you select. Review before filling. The optional Greenhouse board permission allows direct public job searches. Revoke it in extension settings when finished.
+- Live pages can read data as soon as you fill a field or attach a file. Verify the employer, address, posting and selected fields first. Check document metadata. A local attachment indication cannot confirm server acceptance. Roz does not press Submit. Clear session does not retract data or remove site drafts.
+- The separate Python demo is fictional only. See its own security guide.
 
-Use GitHub private vulnerability reporting under Security if enabled. Otherwise contact the maintainer privately before sharing details. Do not post private data, invite links, credentials or sensitive reports in public issues.
+## Release checks
 
-Use a patched Python interpreter and browser. This project has no third-party runtime packages. Review CI action pins separately before release.
+Compare the ZIP digest against an independently trusted value before opening it. The included checksums detect changes relative to this copy. They are unsigned and cannot establish authorship. Run the README checks on a clean extraction. Review code and permission changes before regenerating checksums.
+
+## Report a concern
+
+Stop using the affected tool. Remove the extension and revoke site permissions if needed. Use GitHub private vulnerability reporting if available or a verified private maintainer channel. Share only the version, browser, impact and fictional reproduction steps. Keep documents, personal details, secrets and raw screenshots out of public issues.

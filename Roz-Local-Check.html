@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en" translate="no"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-B57NUocDBDCm0V8c5sQNim8DQS6BcTdtwBRmcg4XhDY='; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Roz • Local application check</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ed;color:#173d36;font:16px/1.5 system-ui,sans-serif}header{background:#103c33;color:white}header div,main{max-width:960px;margin:auto;padding:20px 5%}header div,.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header strong{font:34px Georgia}small{font-weight:650;letter-spacing:.06em;font-size:12px}h1,h2{font:normal clamp(28px,5vw,43px)/1.15 Georgia;margin:16px 0}h2{font-size:25px}button{font:600 15px system-ui;padding:12px 16px;color:#124036;background:white;border:1px solid #78968b;border-radius:10px;cursor:pointer}button[aria-pressed=true],#run{background:#0e624d;color:white}button:disabled{opacity:.5;cursor:default}.grid{display:grid;grid-template-columns:1fr 1.15fr;gap:15px;margin:20px 0}section{border:1px solid #cfddd2;background:white;border-radius:16px;padding:20px;min-width:0}label,.label{display:block;font-size:14px;font-weight:600;margin-top:12px}input{display:block;background:#f7f9f6;border:1px solid #b7cdc2;border-radius:7px;width:100%;font:inherit;color:#123e34;padding:9px;margin:4px 0}input[type=file]{pointer-events:none;font-size:12px}#summary{background:#e2f2e8;padding:15px;border-radius:10px;margin-top:20px;font-weight:650}ul{padding:0;list-style:none}li{padding:9px 0;border-bottom:1px solid #dee9e3}.note{font-size:14px;color:#48645f}.file-upload__wrapper{pointer-events:none}.file-upload__wrapper label{font-size:0;margin:0}#fileinfo{font-size:14px;white-space:pre-line}#result button{pointer-events:none;padding:4px 8px;font-size:13px}#result{overflow-wrap:anywhere}button:focus-visible{outline:3px solid #c98522}@media(max-width:680px){.grid{grid-template-columns:1fr}}
+</style></head>
+<body spellcheck="false"><header><div><strong>Roz</strong><small>OFFLINE  /  FICTIONAL DATA</small></div></header>
+<main><h1>Try a local application</h1>
+<p>Choose a sample layout. Roz will fill the browser fields and attach a fictional résumé, then check what changed. Nothing is sent or saved.</p>
+<div id="locked">Save this page as an HTML file and open it directly in Chrome or Edge with JavaScript enabled.</div>
+<div hidden id="app">
+<div class="bar"><div><button id="a">Ashby style</button> <button id="g">Greenhouse style</button></div><button id="reset">Reset</button></div>
+<div class="grid"><section><small>01 / TEST PLAN</small><h2>Example Peer</h2>
+<p class="note">This test uses built-in answers and a generated TXT résumé. No account, file selection or browser extension needed.</p>
+<button id="run">Run local test</button>
+<div id="summary" role="status"></div><ul id="checks"></ul><p id="fileinfo"></p>
+</section><section><small>02 / LOCAL FORM</small><h2 id="title"></h2><div id="result" inert></div></section></div>
+<p class="note">These are local reproductions of two form layouts. They check browser behavior only. A real website may transmit fields or files immediately. This page has no submit action.</p>
+</div></main>
+<template id="ash"><label>Autofill from resume<input type="file" id="extra"></label><label>Name*<input id="name"></label><label>Email*<input id="email" type="email"></label><div class="ashby-application-form-field-entry"><label for="_systemfield_resume">Resume</label><input type="file" id="_systemfield_resume" accept=".txt,.docx,.pdf"></div><label>LinkedIn Profile<input id="link"></label></template>
+<template id="green"><label>First Name*<input id="first"></label><label>Last Name*<input id="last"></label><label>Email*<input id="email"></label><label>Phone*<input type="tel" id="phone"></label><div class="file-upload"><div class="label upload-label">Resume/CV</div><div class="file-upload__wrapper"><button type="button" tabindex="-1">Attach</button><label for="resume">Attach</label><input type="file" id="resume" accept=".pdf,.doc,.docx,.txt,.rtf"></div></div><label>Cover letter<input id="extra" type="file"></label></template>
+<template id="common"><label>Website<input value="Already entered" id="website"></label><label>Work authorization<input id="skip"></label></template>
+<script>'use strict';
+function application(expected,approved,file){
+ const gh=greenhouse,ashby=!gh,here=location.origin+location.pathname;
+ if(location.protocol!=='file:'||top!==self||expected&&here!==expected)throw Error('Local view changed');
+// Pass only an approved file to a unique résumé control on the reviewed document.
+function resumeSlot(){
+ const slots=[];
+ for(const el of document.querySelectorAll('input[type=file]')){
+  if(el.matches(':disabled,[multiple],[webkitdirectory]')||el.files.length||el.closest('[inert],[aria-hidden=true]'))continue;
+  const visible=x=>x&&x.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})&&x.getBoundingClientRect().width>=8&&x.getBoundingClientRect().height>=8;
+  let label=el.labels?.[0]||document.getElementById(el.getAttribute('aria-labelledby')||'')||el.closest('.ashby-application-form-field-entry')?.querySelector('label');
+  // The Greenhouse file control is labeled "Attach". Check its visible group too.
+  if(gh&&el.closest('.file-upload')){
+   const group=el.closest('.file-upload');
+   const headings=group.querySelectorAll(':scope > .upload-label');
+   const buttons=el.parentElement.querySelectorAll(':scope > button');
+   if(el.id!=='resume'||document.querySelectorAll('[id="resume"]').length!==1||
+      group.querySelectorAll('input[type=file]').length!==1||headings.length!==1||
+      !visible(headings[0])||!/^resume\s*\/\s*cv[\s*]*$/i.test(headings[0].innerText.trim())||
+      buttons.length!==1||!visible(buttons[0])||buttons[0].matches(':disabled,[aria-disabled=true]')||
+      buttons[0].innerText.trim()!=='Attach'||label?.innerText.trim()!=='Attach')continue;
+   label=headings[0];
+  }
+  if(ashby&&el.id.startsWith('_systemfield_')&&el.id!=='_systemfield_resume')continue;
+  const title=(label?.innerText||el.getAttribute('aria-label')||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/[\s*:]+$/,'');
+  if(!/^(upload (your )?)?(resume|cv|resume\s*\/\s*cv|curriculum vitae)$/.test(title))continue;
+  if(!visible(el)&&!visible(label))continue;
+  slots.push(el);
+ }
+ return slots.length===1?slots[0]:null;
+}
+const slot=resumeSlot();
+if(file){
+ if(!expected||expected!==here||!slot||!file.data||file.data.length>4200000)throw Error('Attachment changed');
+ const accepts=slot.accept.toLowerCase().split(',').map(x=>x.trim()).filter(Boolean);
+ if(accepts.length&&!accepts.some(x=>x===file.mime||x==='*/*'||x==='.'+file.ext))throw Error('Unsupported file');
+ const bytes=Uint8Array.from(atob(file.data),c=>c.charCodeAt(0));
+ const transfer=new DataTransfer();
+ transfer.items.add(new File([bytes],'resume.'+file.ext,{type:file.mime}));
+ slot.files=transfer.files;
+ slot.dispatchEvent(new Event('input',{bubbles:true}));
+ slot.dispatchEvent(new Event('change',{bubbles:true}));
+ return {attached:true};
+}
+
+ const aliases=new Map(Object.entries({
+ 'name':'Full name','full name':'Full name','first name':'First name','last name':'Last name',
+ 'email':'Email','email address':'Email','phone':'Phone','phone number':'Phone','mobile phone':'Phone',
+ 'linkedin':'LinkedIn','linkedin url':'LinkedIn','linkedin profile':'LinkedIn','linkedin profile url':'LinkedIn',
+ 'portfolio':'Portfolio','portfolio url':'Portfolio','website':'Website','personal website':'Website',
+ 'current company':'Current company','current title':'Current title','cover letter':'Cover letter'
+ }));
+ const fields=new Map(),duplicates=new Set(),done=[];
+ function identify(el){
+  if(!['text','email','tel','url','textarea'].includes(el.type)||el.value.trim()||el.matches(':disabled,[readonly]')||el.closest('[hidden],[inert],[aria-hidden=true]')||el.matches('[role=combobox],[autocomplete*=password],[autocomplete=one-time-code]')||!el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true})||el.getBoundingClientRect().width<12||el.getBoundingClientRect().height<8)return;
+  const label=el.labels?.[0]?.innerText||el.getAttribute('aria-label')||document.getElementById(el.getAttribute('aria-labelledby')||'')?.innerText||el.closest('.ashby-application-form-field-entry')?.querySelector('label')?.innerText||'';
+  const key=aliases.get(label.toLowerCase().replace(/[\s*:]+$/,'').trim());
+  if(el.type==='email'&&key!=='Email'||el.type==='tel'&&key!=='Phone')return;
+  if(el.type==='url'&&!['LinkedIn','Portfolio','Website'].includes(key))return;
+  if(key==='Cover letter'&&el.type!=='textarea')return;
+  return key;
+ }
+ for(const el of document.querySelectorAll('input,textarea')){
+  const key=identify(el);
+  if(!key)continue;
+  if(fields.has(key))duplicates.add(key);
+  fields.set(key,el);
+ }
+ for(const key of duplicates)fields.delete(key);
+ for(const [key,value] of approved||[]){
+  const el=fields.get(key);
+  if(!el||!el.isConnected||here!==location.origin+location.pathname||identify(el)!==key||el.maxLength>=0&&value.length>el.maxLength)continue;
+  const proto=el.type==='textarea'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto,'value').set.call(el,value);
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+  el.dispatchEvent(new Event('change',{bubbles:true}));
+  if(el.value===value)done.push(key);
+ }
+ return {here,slot:!!slot,keys:[...fields.keys()],done};
+}
+
+const $=id=>document.getElementById(id);
+let greenhouse=false,version=0;
+const answers={'Full name':'Example Peer','First name':'Example','Last name':'Peer','Email':'peer@example.test','Phone':'202-555-0145','LinkedIn':'https://example.test/peer','Website':'https://example.test/'};
+const resume='Example Peer\npeer@example.test\n\nFictional test analyst\nExample Lab, 2023-2025\nReviewed fictional reports and documented test results.\n';
+function show(g){
+ version++;greenhouse=g;
+ $('a').setAttribute('aria-pressed',String(!g));$('g').setAttribute('aria-pressed',String(g));
+ $('result').replaceChildren($(g?'green':'ash').content.cloneNode(true),$('common').content.cloneNode(true));
+ $('result').inert=true;
+ $('title').textContent=g?'Greenhouse style':'Ashby style';
+ $('summary').textContent='Ready to check '+(g?4:3)+' contact fields';
+ $('checks').replaceChildren();$('fileinfo').textContent='';$('run').disabled=false;
+}
+function check(ok,msg){
+ if(!ok)throw Error(msg);
+ const item=document.createElement('li');item.textContent='✓ '+msg;$('checks').append(item);
+}
+async function run(){
+ show(greenhouse);const current=version;
+ $('run').disabled=true;
+ try{
+  const expected=greenhouse?{'First name':'first','Last name':'last','Email':'email','Phone':'phone'}:{'Full name':'name','Email':'email','LinkedIn':'link'};
+  const target=$(greenhouse?'resume':'_systemfield_resume');
+  let changes=0;target.addEventListener('change',()=>changes++);
+  $('result').inert=false;
+  const preview=application();
+  check(preview.slot&&preview.keys.length===Object.keys(expected).length&&preview.keys.every(k=>Object.hasOwn(expected,k)),'Recognize the intended fields');
+  const filled=application(preview.here,preview.keys.map(k=>[k,answers[k]]));
+  check(filled.done.length===preview.keys.length&&Object.entries(expected).every(([k,id])=>$(id).value===answers[k]),'Fill '+preview.keys.length+' contact fields');
+  check(!$('skip').value&&$('website').value==='Already entered','Preserve existing and sensitive fields');
+  application(preview.here,[],{data:btoa(resume),mime:'text/plain',ext:'txt'});
+  $('result').inert=true;
+  const file=target.files[0];
+  check(changes===1&&file?.name==='resume.txt'&&!$('extra').files.length,'Attach only to the résumé field');
+  const content=await file.text();if(current!==version)return;
+  check(content===resume,'Verify the attachment contents');
+  $('fileinfo').textContent=file.name+' · '+file.size+' bytes\nLocal attachment only';
+  $('summary').textContent='5 of 5 checks passed';
+ }catch(e){if(current===version)$('summary').textContent='Check stopped. '+e.message}
+ finally{if(current===version){$('result').inert=true;$('run').disabled=false}}
+}
+if(location.protocol==='file:'&&window.self===window.top){
+ $('locked').hidden=true;$('app').hidden=false;
+ $('a').onclick=()=>show(false);$('g').onclick=()=>show(true);$('reset').onclick=()=>show(greenhouse);$('run').onclick=run;
+ window.addEventListener('pagehide',()=>show(false));
+ for(const ev of ['drop','dragover'])window.addEventListener(ev,e=>e.preventDefault());
+ show(false);
+}
+</script></body></html>

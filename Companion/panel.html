@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Roz | Search</title><link rel="stylesheet" href="style.css">
+<body spellcheck="false"><header><b>Roz</b><button id="clear">Clear session</button></header>
+<p id="status" role="status">Open a careers page and click the Roz toolbar icon on that tab.</p>
+<section><h2>01 / Find openings</h2>
+<label>Target titles or keywords, separated by |<input id="roles" autocomplete="off" placeholder="Designer | UX researcher"></label>
+<label>Location contains, optional<input id="place" autocomplete="off" placeholder="Remote | Boston"></label>
+<label>Exclude words or phrases<input id="avoid" autocomplete="off"></label>
+<details><summary>Use Roz search preferences</summary><p>Copy only Roles, Locations and Exclusions lines. Other answers are ignored.</p><textarea id="prefs" aria-label="Search preferences" autocomplete="off"></textarea><button id="parse">Use preferences</button></details>
+<p>Scan visible job links on the current public company or job board page. Click the toolbar icon on each new site first.</p>
+<button id="scan">Scan current page</button>
+<label>Greenhouse board IDs, comma separated<input id="boards" placeholder="companyone, companytwo" autocomplete="off"></label>
+<p>Only board IDs go to Greenhouse. Filters stay here.</p><button id="search">Search company boards</button>
+<h3 id="count">Shortlist</h3><div id="jobs"></div></section>
+<section><h2>02 / Prepare an application</h2>
+<p>On an Ashby or Greenhouse hosted application, click the Roz icon again. Verify the company and role. Use one applicant per session.</p>
+<div id="fields"></div>
+<button id="preview">Preview matching fields</button>
+<div id="review"></div>
+<p><strong>The website can capture answers immediately, even before submission.</strong> Check each value you agree to disclose. Submit yourself.</p>
+<button id="fill" disabled>Fill selected fields</button><p id="result" role="status"></p></section>
+<section><h2>03 / Attach a résumé</h2>
+<p>Verify the company and role. Open the file yourself first and check its contents and metadata. A website may upload it immediately. Only the filename is replaced.</p>
+<label>PDF, DOCX or TXT up to 3 MB<input id="resume" type="file" accept=".pdf,.txt,.docx"></label>
+<button id="inspect">Check destination</button>
+<p id="destination"></p><label><input type="checkbox" id="consent" disabled>I approve sharing this file with this destination now.</label>
+<button id="attach" disabled>Attach approved résumé</button><p role="status" id="fileStatus"></p></section>
+<script src="logic.js"></script><script src="panel.js"></script></body></html>
