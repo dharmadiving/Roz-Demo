@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import json
+from html.parser import HTMLParser
 from pathlib import Path
 import re
 
@@ -55,13 +56,42 @@ js = "\n".join(read(n) for n in allowed if n.endswith(".js"))
 require(js.count("fetch(") == 1 and
         "fetch('https://boards-api.greenhouse.io/v1/boards/'+id+'/jobs',{credentials:'omit',redirect:'error'" in js,
         "Review network access")
+class LocalPage(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.scripts = []
+        self.in_script = False
+        self.policy = None
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if tag == "meta" and attributes.get("http-equiv", "").lower() == "content-security-policy":
+            require(self.policy is None and not self.scripts, "Misplaced or duplicate page policy")
+            self.policy = attributes.get("content")
+        if tag == "script":
+            require(not attrs and not self.scripts, "Unexpected script")
+            self.scripts.append("")
+            self.in_script = True
+
+    def handle_data(self, data):
+        if self.in_script:
+            self.scripts[-1] += data
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.in_script = False
+
+
 for file in ("Roz-Offline.html", "Roz-Local-Check.html"):
     html = read(file)
-    scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
-    require(len(scripts) == html.count("<script") == 1, file)
+    page = LocalPage()
+    page.feed(html)
+    page.close()
+    scripts = page.scripts
+    require(len(scripts) == 1 and not page.in_script, file)
     digest = base64.b64encode(hashlib.sha256(scripts[0].encode()).digest()).decode()
-    policy = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">', html)
-    require(policy and all(rule in policy[1].split("; ") for rule in (
+    policy = page.policy
+    require(policy and all(rule in policy.split("; ") for rule in (
         "default-src 'none'", "connect-src 'none'", "form-action 'none'", "script-src 'sha256-" + digest + "'"))
         and "location.protocol" in scripts[0] and "'file:'" in scripts[0]
         and not re.search(r"\bfetch\s*\(", scripts[0]), "Offline policy changed in " + file)
