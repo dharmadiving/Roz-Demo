@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Roz • Supervised search",
+  "version": "0.5.0",
+  "minimum_chrome_version": "116",
+  "action": {
+    "default_title": "Open Roz on this tab"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "background": {
+    "service_worker": "open.js"
+  },
+  "permissions": [
+    "sidePanel",
+    "activeTab",
+    "scripting"
+  ],
+  "optional_host_permissions": [
+    "https://boards-api.greenhouse.io/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://boards-api.greenhouse.io; object-src 'none'; base-uri 'none'; form-action 'none'"
+  },
+  "description": "Review matches and approve individual fields and résumé attachments on supported Ashby and Greenhouse forms."
+}
